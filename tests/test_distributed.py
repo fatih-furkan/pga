@@ -5,8 +5,10 @@ import time
 from contextlib import ExitStack, contextmanager
 
 import httpx
+import pytest
 
 from algorithms.fast_slow import run_fast_slow
+from algorithms.island import IslandConfig, run_island
 from core.models import FastSlowConfig
 from distributed.client import RemoteExecutor
 from problems.tsp import TSP
@@ -53,22 +55,26 @@ def stop(process):
             process.wait(timeout=5)
 
 
-def test_real_http_workers_use_concurrent_requests_and_match_sequential(tmp_path):
+@pytest.mark.parametrize("island", [False, True], ids=["fast-slow", "island"])
+def test_real_http_workers_use_concurrent_requests_and_match_sequential(tmp_path, island):
     options = {"city_count": 9, "dataset_seed": 12}
     problem = TSP.from_config(**options)
-    config = FastSlowConfig(9, 2, 3, seed=91)
+    config_class = IslandConfig if island else FastSlowConfig
+    config = config_class(9, 2, 3, seed=91)
+    run = run_island if island else run_fast_slow
 
     async def compare(addresses):
         async with httpx.AsyncClient(timeout=15, trust_env=False) as client:
             remote = RemoteExecutor(client, addresses, problem, "tsp", options)
             await remote.check_health()
-            distributed = await run_fast_slow(problem, "tsp", options, config, remote)
-            sequential = await run_fast_slow(problem, "tsp", options, config)
+            execute = remote.execute_populations if island else remote
+            distributed = await run(problem, "tsp", options, config, execute)
+            sequential = await run(problem, "tsp", options, config)
         assert distributed.initial_best == sequential.initial_best
         assert distributed.final_population == sequential.final_population
         assert distributed.best_fitness == sequential.best_fitness
         assert distributed.fitness_evaluations == sequential.fitness_evaluations == 105
-        assert len(distributed.final_population) == 9
+        assert len(distributed.final_population) == (18 if island else 9)
         assert len(distributed.distributed_metrics) == 3
         assert [(p.best_fitness, p.fitness_evaluations) for p in distributed.history] == [
             (p.best_fitness, p.fitness_evaluations) for p in sequential.history

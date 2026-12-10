@@ -8,6 +8,12 @@ Dataset seeds and algorithm seeds are separate. Within a case and seed, each run
 
 `configs/tsp/benchmark.json` compares all three modes over five seeds using 20, 50 and 100 cities. It includes a 50-city inner-generation sweep of 1, 5, 10 and 20, with the same product of inner and outer generations. `configs/tsp/localhost.json` includes intermediate, low and high Standard mutation baselines. These are preset comparison rates. Report any independent tuning protocol used for a later experiment.
 
+## Island Model comparison
+
+`configs/tsp/island-comparison.json` compares Standard GA, both Fast–Slow modes and both Island modes. Each seed uses one shared evaluated starting population of size N. Island Model copies that starting point into two islands, so its actual evaluation budget is N + 2 × G_in × G_out × (N − 1), equal to Fast–Slow. Both paired algorithms use the same fast and slow mutation rates, branch seeds and exchange interval. They differ in the exchange rule and in how many individuals survive each exchange. A model with independently initialized islands would require accounting for 2N initial evaluations.
+
+Compare final best fitness and objective using the same budget. Island Model retains 2N individuals after migration, so its mean population fitness describes a different population size. The distributed CSV labels each algorithm and retains the `merge_seconds` field for coordinator exchange time. For Island Model that field records migration time. Sum the fast and slow request and response body bytes across rounds to compare payload volume.
+
 ## Timing
 
 The master uses a monotonic clock and times initial population generation and evaluation through final-result assembly in all modes. In distributed runs this includes payload serialization, requests, synchronization, validation and merge. Reported run time excludes master dataset preparation, preflight health checks, worker startup, output generation and plotting. The master measures dataset preparation separately once per case.
@@ -20,6 +26,6 @@ Request round-trip duration begins after the master serializes that request and 
 
 Compare best and mean population fitness, objective, wall time and convergence by evaluations and elapsed time. For TSP, lower objective is better. Report mean, sample standard deviation and median across seeds. A single-run summary uses zero for the sample spread by convention.
 
-Compute paired speedup as Sequential Fast–Slow runtime divided by Distributed Fast–Slow runtime at the same seed and settings. Efficiency is this ratio divided by two. Report Standard versus Distributed runtime and solution quality separately since they use different search strategies. Preserve slower or lower-quality results.
+Compute paired speedup as sequential runtime divided by distributed runtime for the same model, seed and settings. Efficiency is this ratio divided by two. Report Standard versus Distributed runtime and solution quality separately since they use different search strategies. Preserve slower or lower-quality results.
 
 For physical trials, record host roles, CPU, RAM, OS, Python and package versions, interconnect and load. Keep this information with the archived results. Report localhost and physical LAN measurements as distinct experiment conditions.

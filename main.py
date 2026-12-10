@@ -4,10 +4,9 @@ import math
 import sys
 from pathlib import Path
 
-from algorithms.fast_slow import DISTRIBUTED
 from distributed.client import WorkerError
 from experiments.benchmark import measure, save
-from experiments.configuration import MODES, read_config
+from experiments.configuration import DEFAULT_MODES, DISTRIBUTED_MODES, MODES, read_config
 
 
 def positive_timeout(value: str) -> float:
@@ -29,9 +28,9 @@ async def execute(args: argparse.Namespace) -> None:
         cases = [replace(cases[0], seeds=(seed,))]
         modes = (args.algorithm,)
     else:
-        modes = tuple(dict.fromkeys(args.algorithms or (MODES if workers else MODES[:2])))
-    if DISTRIBUTED in modes and workers is None:
-        raise ValueError("--workers is required for distributed-fast-slow")
+        modes = tuple(dict.fromkeys(args.algorithms or (DEFAULT_MODES if workers else DEFAULT_MODES[:2])))
+    if any(mode in DISTRIBUTED_MODES for mode in modes) and workers is None:
+        raise ValueError("--workers is required for distributed modes")
     runs = await measure(cases, modes, workers, args.timeout, include_baselines=args.command == "benchmark")
     destination = save(args.output, raw, cases, runs, workers, args.timeout, modes)
     for run in runs:

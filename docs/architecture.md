@@ -5,7 +5,7 @@
 | `core.problem` | Generic, typed problem protocol |
 | `core.models` and `core.engine` | Validated settings, evaluated populations, tournament selection, elitism and evaluation accounting |
 | `problems.registry` | Shared problem factories and optional evaluation and plotting callbacks |
-| `algorithms` | Standard GA and shared Fast–Slow initialization, execution and merge |
+| `algorithms` | Standard GA, shared paired execution and Fast–Slow merge or Island migration |
 | `distributed` | Pydantic wire schemas, HTTP client and synchronous FastAPI worker endpoint |
 | `experiments` | Configuration, repeated trials, timed measurements, exports and plots |
 | `main.py` | CLI entry point and error reporting |
@@ -35,6 +35,12 @@ sequenceDiagram
 Sections I-B and II of the reference describe the standard generational loop with one elite. Section III supplies the full-population parallel search and top-N merge. The project defines tournament selection, synchronous HTTP transport, deterministic branch seed derivation and TSP-specific operators. Stable sorting uses branch order as the tie breaker and retains duplicates. [Reference paper](https://arxiv.org/html/2005.05268v1)
 
 The same coordinator runs each branch with the local engine or an asynchronous remote executor. Each call to the engine takes an independent copy of the evaluated population. Worker timing is measured locally on each worker. The worker endpoint is synchronous, so CPU-bound evolution runs outside the FastAPI event loop. Separate worker processes provide CPU concurrency.
+
+## Island Model lifecycle
+
+The paired coordinator starts two islands from the same N evaluated chromosomes and gives them the same branch seeds and mutation rates used by Fast–Slow. Each island has its own population of size N after evolution. At each exchange, the coordinator copies the best K individuals from each island into the other island, replacing its K worst individuals. Both transfers draw from the populations before migration. K is at least one and smaller than N, which preserves each island's elite. This exchange reuses the migrants' fitness.
+
+Local Island runs evolve the two populations sequentially. Distributed Island runs send each population to its own worker using the existing HTTP contract. The best solution is selected across both islands. The final population contains the fast island followed by the slow island, and history means summarize both islands. Standard and Fast–Slow results contain N individuals.
 
 ## HTTP contract
 

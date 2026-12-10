@@ -4,7 +4,7 @@ from time import perf_counter
 
 import httpx
 
-from algorithms.fast_slow import Branch
+from algorithms.paired import Branch, PopulationPair
 from core.engine import Evolution, best, validate_population
 from core.models import GAConfig, Individual, WorkerMetrics
 from core.problem import Chromosome, OptimizationProblem
@@ -50,9 +50,14 @@ class RemoteExecutor:
     async def __call__(
         self, population: list[Individual[Chromosome]], fast: GAConfig, slow: GAConfig,
     ) -> tuple[Branch[Chromosome], Branch[Chromosome]]:
+        return await self.execute_populations((population, population), fast, slow)
+
+    async def execute_populations(
+        self, populations: PopulationPair[Chromosome], fast: GAConfig, slow: GAConfig,
+    ) -> tuple[Branch[Chromosome], Branch[Chromosome]]:
         async with asyncio.TaskGroup() as group:
-            fast_task = group.create_task(self.request(self.workers[0], population, fast))
-            slow_task = group.create_task(self.request(self.workers[1], population, slow))
+            fast_task = group.create_task(self.request(self.workers[0], populations[0], fast))
+            slow_task = group.create_task(self.request(self.workers[1], populations[1], slow))
         return fast_task.result(), slow_task.result()
 
     async def request(

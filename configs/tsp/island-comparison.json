@@ -1,0 +1,19 @@
+{
+  "problem": {"name": "tsp", "city_count": 50, "dataset_seed": 123},
+  "algorithm": {
+    "population_size": 40,
+    "standard_mutation_rate": 0.1,
+    "fast_mutation_rate": 0.3,
+    "slow_mutation_rate": 0.02,
+    "inner_generations": 5,
+    "outer_generations": 4,
+    "migration_count": 1
+  },
+  "experiment": {"seeds": [42, 43, 44, 45, 46]},
+  "cases": {
+    "20 cities / inner 5": {"problem": {"city_count": 20}},
+    "50 cities / inner 5": {},
+    "100 cities / inner 5": {"problem": {"city_count": 100}},
+    "50 cities / inner 20": {"algorithm": {"inner_generations": 20, "outer_generations": 1}}
+  }
+}

@@ -56,15 +56,21 @@ def plot_case(
         axis.set_ylabel(ylabel)
         finish(figure, folder / filename)
 
-    distributed = [point for run in group for point in run.result.distributed_metrics]
+    distributed = {}
+    for run in group:
+        if run.result.distributed_metrics:
+            distributed.setdefault(run.variant, []).extend(run.result.distributed_metrics)
     if distributed:
         figure, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+        labels = list(distributed)
         for axis, role in zip(axes, ("fast", "slow"), strict=True):
-            workers = [getattr(point, role) for point in distributed]
-            compute = fmean(worker.computation_seconds for worker in workers)
-            outside = fmean(worker.outside_computation_seconds for worker in workers)
-            axis.bar([role.title()], [compute], label="Worker compute")
-            axis.bar([role.title()], [outside], bottom=[compute], label="Other round-trip time")
+            workers = [[getattr(point, role) for point in distributed[label]] for label in labels]
+            compute = [fmean(worker.computation_seconds for worker in branch) for branch in workers]
+            outside = [fmean(worker.outside_computation_seconds for worker in branch) for branch in workers]
+            axis.bar(labels, compute, label="Worker compute")
+            axis.bar(labels, outside, bottom=compute, label="Other round-trip time")
+            axis.set_title(role.title())
+            axis.tick_params(axis="x", rotation=12)
             axis.legend(fontsize="small")
         axes[0].set_ylabel("Mean seconds per round")
         finish(figure, folder / "computation_overhead.png")
@@ -72,11 +78,14 @@ def plot_case(
 
 def plot_speedup(folder: Path, rows: list[dict]) -> None:
     cases = list(dict.fromkeys(row["case"] for row in rows))
-    samples = [[row["speedup"] for row in rows if row["case"] == case] for case in cases]
-    figure, axis = plt.subplots(figsize=(8, 4))
-    axis.bar(cases, [fmean(sample) for sample in samples],
-             yerr=[stdev(sample) if len(sample) > 1 else 0.0 for sample in samples], capsize=4)
-    axis.axhline(1, color="black", linestyle="--", linewidth=1)
-    axis.tick_params(axis="x", rotation=18)
-    axis.set_ylabel("Speedup (sequential / distributed)")
+    algorithms = list(dict.fromkeys(row["algorithm"] for row in rows))
+    figure, axes = plt.subplots(len(algorithms), 1, figsize=(8, 4 * len(algorithms)), squeeze=False, sharey=True)
+    for axis, algorithm in zip(axes[:, 0], algorithms, strict=True):
+        samples = [[row["speedup"] for row in rows if row["case"] == case
+                    and row["algorithm"] == algorithm] for case in cases]
+        axis.bar(cases, [fmean(sample) for sample in samples],
+                 yerr=[stdev(sample) if len(sample) > 1 else 0.0 for sample in samples], capsize=4)
+        axis.axhline(1, color="black", linestyle="--", linewidth=1)
+        axis.tick_params(axis="x", rotation=18)
+        axis.set(title=algorithm, ylabel="Speedup (sequential / distributed)")
     finish(figure, folder / "speedup.png")

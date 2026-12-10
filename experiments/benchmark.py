@@ -4,7 +4,7 @@ import json
 import os
 import platform
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
@@ -16,10 +16,11 @@ from uuid import uuid4
 import httpx
 
 from algorithms.fast_slow import DISTRIBUTED, SEQUENTIAL, run_fast_slow
+from algorithms.island import DISTRIBUTED_ISLAND, SEQUENTIAL_ISLAND, run_island
 from algorithms.standard import STANDARD, run_standard
 from core.models import AlgorithmResult
 from distributed.client import RemoteExecutor
-from experiments.configuration import Settings, seeded_fast_slow
+from experiments.configuration import DISTRIBUTED_MODES, ISLAND_MODES, Settings
 from problems.registry import create_problem, get_definition
 
 
@@ -54,7 +55,7 @@ async def measure(
             problem = create_problem(case.problem_name, case.problem_config)
             prep = perf_counter() - started
             remote = None
-            if DISTRIBUTED in modes:
+            if any(mode in DISTRIBUTED_MODES for mode in modes):
                 if workers is None:
                     raise ValueError("distributed mode requires --workers FAST_URL SLOW_URL")
                 remote = RemoteExecutor(client, workers, problem, case.problem_name, case.problem_config)
@@ -76,9 +77,14 @@ async def measure(
                         result = run_standard(
                             problem, case.problem_name, case.problem_config, case.standard(rate, seed)
                         )
+                    elif mode in ISLAND_MODES:
+                        result = await run_island(
+                            problem, case.problem_name, case.problem_config, replace(case.island, seed=seed),
+                            remote.execute_populations if mode == DISTRIBUTED_ISLAND and remote else None,
+                        )
                     else:
                         result = await run_fast_slow(
-                            problem, case.problem_name, case.problem_config, seeded_fast_slow(case, seed),
+                            problem, case.problem_name, case.problem_config, replace(case.fast_slow, seed=seed),
                             remote if mode == DISTRIBUTED else None,
                         )
                     expected = case.fast_slow.population_size + case.fast_slow.standard_generations * (
@@ -121,13 +127,16 @@ def summarize(group: list[MeasuredRun]) -> list[dict]:
 def speedups(runs: list[MeasuredRun]) -> list[dict]:
     timings = {(r.case, r.result.seed, r.variant): r.result.execution_time_seconds for r in runs}
     rows = []
+    local_variants = {DISTRIBUTED: SEQUENTIAL, DISTRIBUTED_ISLAND: SEQUENTIAL_ISLAND}
     for run in runs:
-        if run.variant != DISTRIBUTED:
+        local_variant = local_variants.get(run.variant)
+        if local_variant is None:
             continue
-        local = timings.get((run.case, run.result.seed, SEQUENTIAL))
+        local = timings.get((run.case, run.result.seed, local_variant))
         if local is not None:
             speedup = local / run.result.execution_time_seconds
-            rows.append({"case": run.case, "seed": run.result.seed, "speedup": speedup, "efficiency": speedup / 2})
+            rows.append({"case": run.case, "seed": run.result.seed, "speedup": speedup,
+                         "efficiency": speedup / 2, "algorithm": run.variant})
     return rows
 
 
@@ -169,6 +178,7 @@ def save(
         distributed = [
             {"case": r.case, "seed": r.result.seed, "generation": point.generation,
              "merge_seconds": point.merge_seconds, "total_seconds": point.total_seconds,
+             "algorithm": r.result.algorithm,
              "overhead_seconds": point.overhead_seconds, "imbalance_seconds": point.imbalance_seconds,
              **{f"{role}_{key}": value for role, worker in (("fast", point.fast), ("slow", point.slow))
                 for key, value in (asdict(worker) | {

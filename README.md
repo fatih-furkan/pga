@@ -10,6 +10,8 @@ Standard GA uses one evaluated population. Tournament selection, problem-provide
 
 Both Fast–Slow modes send the full evaluated population to two branches with different mutation rates and deterministic branch seeds. Each branch evolves for the same inner generation count. The coordinator waits for both results and keeps the best N of 2N. Sequential mode evolves the branches in one process. Distributed mode sends the requests concurrently to two FastAPI worker processes.
 
+Island Model keeps two populations. After each group of inner generations, each island copies its best candidates to replace the other island's worst candidates. Both islands start from the same evaluated population for the comparison with Fast–Slow.
+
 TSP uses seeded synthetic 2D coordinates, Euclidean closed-tour distance, order crossover and per-position swap probability. The objective shown in results is distance in coordinate units. See [the architecture and API contract](docs/architecture.md).
 
 ## Install and test
@@ -80,9 +82,19 @@ python main.py benchmark --problem tsp --config configs/tsp/benchmark.json --wor
 
 Use `--algorithms standard sequential-fast-slow` to select modes. By default, a benchmark with worker URLs runs all three modes, and one without URLs runs the two local modes. Use `run --seed N` to override the first experiment seed for a single run. When `experiment.seeds` is omitted, the run uses `algorithm.seed` or 42 by default. `--timeout` sets the HTTP timeout in seconds, and `--output PATH` sets the result root. Configs cover a smoke check, a default TSP run, a size and inner-generation sweep, and an experiment with low and high Standard mutation baselines. The benchmark uses the same evaluation budget and initial population across variants for each case and seed.
 
+## Compare with Island Model
+
+Start the same two workers and select all five modes explicitly. The comparison config contains five seeds, three city counts and two migration intervals. It fixes the total evaluation budget for all runs.
+
+```console
+python main.py benchmark --problem tsp --config configs/tsp/island-comparison.json --workers http://127.0.0.1:8001 http://127.0.0.1:8002 --algorithms standard sequential-fast-slow distributed-fast-slow sequential-island distributed-island
+```
+
+Use `--algorithm sequential-island` or `--algorithm distributed-island` with a single-case config for an individual run. In the `algorithm` settings, `migration_count` defaults to 1 and must be less than the population size. `inner_generations` controls the number of generations between migrations. The default benchmark selects the Standard and Fast–Slow modes as before.
+
 ## Read the results
 
-Results go to `results/tsp/<experiment-id>/`. `runs.csv` has per-run metrics, `summary.csv` has means, sample standard deviations and medians, and `history.csv` has convergence data. `runs.json` includes algorithm configurations and final populations. `best_solutions.json` includes initial and final best chromosomes, while `environment.json` records the master's environment and the requested worker URLs. Distributed comparisons add per-round `distributed.csv` and paired `speedup.csv` when both Fast–Slow modes run. Each case includes PNGs for convergence, wall time, objective and closed TSP tours. See [the experiment protocol](docs/experiment_protocol.md).
+Results go to `results/tsp/<experiment-id>/`. `runs.csv` has per-run metrics, `summary.csv` has means, sample standard deviations and medians, and `history.csv` has convergence data. `runs.json` includes algorithm configurations and final populations. `best_solutions.json` includes initial and final best chromosomes, while `environment.json` records the master's environment and the requested worker URLs. Distributed comparisons add per-round `distributed.csv`. When sequential and distributed versions of a model both run, `speedup.csv` reports paired speedup for that model. Each case includes PNGs for convergence, wall time, objective and closed TSP tours. See [the experiment protocol](docs/experiment_protocol.md).
 
 ## Extend the project
 
@@ -90,4 +102,4 @@ Implement the generic problem protocol and register a factory. Use the existing 
 
 ## Current limits
 
-Distributed execution has been verified with separate worker processes on localhost. Physical LAN measurements are pending. Worker failure aborts a run. The protocol assumes trusted workers and identical problem data. TSP distances come from a heuristic search and an optimum is checked only on a known small instance in tests. The Island Model, final report and slides belong to a later phase.
+Distributed execution has been verified with separate worker processes on localhost. Physical LAN measurements are pending. Worker failure aborts a run. The protocol assumes trusted workers and identical problem data. TSP distances come from a heuristic search and an optimum is checked only on a known small instance in tests. The final report and slides belong to a later phase.

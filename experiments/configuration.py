@@ -1,12 +1,16 @@
 import json
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 from algorithms.fast_slow import DISTRIBUTED, SEQUENTIAL
+from algorithms.island import DISTRIBUTED_ISLAND, SEQUENTIAL_ISLAND, IslandConfig
 from algorithms.standard import STANDARD
 from core.models import FastSlowConfig, GAConfig, integer, probability
 
-MODES = (STANDARD, SEQUENTIAL, DISTRIBUTED)
+DEFAULT_MODES = (STANDARD, SEQUENTIAL, DISTRIBUTED)
+MODES = (*DEFAULT_MODES, SEQUENTIAL_ISLAND, DISTRIBUTED_ISLAND)
+ISLAND_MODES = (SEQUENTIAL_ISLAND, DISTRIBUTED_ISLAND)
+DISTRIBUTED_MODES = (DISTRIBUTED, DISTRIBUTED_ISLAND)
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,6 +19,7 @@ class Settings:
     problem_name: str
     problem_config: dict
     fast_slow: FastSlowConfig
+    island: IslandConfig
     standard_rates: dict[str, float]
     seeds: tuple[int, ...]
 
@@ -68,6 +73,7 @@ def read_config(path: Path, problem: str | None) -> tuple[dict, list[Settings]]:
         parameters = algorithm | algorithm_overrides
         base_rate = parameters.pop("standard_mutation_rate", 0.1)
         rates = parameters.pop("standard_baselines", {})
+        migration_count = parameters.pop("migration_count", 1)
         probability(base_rate, "standard_mutation_rate")
         if not isinstance(rates, dict) or "standard" in rates or any(not key for key in rates):
             raise ValueError("standard_baselines must map distinct labels other than 'standard' to rates")
@@ -75,15 +81,12 @@ def read_config(path: Path, problem: str | None) -> tuple[dict, list[Settings]]:
             probability(value, key)
         try:
             fast_slow = FastSlowConfig(**parameters)
+            island = IslandConfig(**parameters, migration_count=migration_count)
         except TypeError as exc:
             raise ValueError(f"invalid algorithm parameters: {exc}") from exc
         case_seeds = tuple(seeds) if seeds is not None else (fast_slow.seed,)
-        settings.append(Settings(label, name, options, fast_slow, {"standard": base_rate, **rates}, case_seeds))
+        settings.append(Settings(label, name, options, fast_slow, island, {"standard": base_rate, **rates}, case_seeds))
     names = {case.problem_name for case in settings}
     if len(names) != 1:
         raise ValueError("all cases must use the same problem")
     return raw, settings
-
-
-def seeded_fast_slow(case: Settings, seed: int) -> FastSlowConfig:
-    return replace(case.fast_slow, seed=seed)

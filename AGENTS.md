@@ -1,7 +1,7 @@
 # Repository guidance
 
 - Write code, identifiers, comments and project documentation in English. Use descriptive names, typed public interfaces and small, readable modules.
-- Keep the GA engine problem-independent. Reuse `core.engine` for Standard and both Fast–Slow modes. Keep transport and API models in `distributed` and use the shared coordinator for merge and run history.
+- Keep the GA engine problem-independent. Reuse `core.engine` for Standard, Fast–Slow and Island. Keep transport and API models in `distributed` and use the paired coordinator for exchange and run history.
 - Maximize finite fitness. Use JSON-native chromosomes and serializable problem configs. Pass explicit RNGs, separate dataset and run seeds, and use deterministic worker seed derivation. Avoid process-dependent hashing for seeds.
 - Preserve parents and input populations. Keep problem data immutable and problem fitness deterministic. Preserve one evaluated elite and evaluate every offspring exactly once.
 - Add each problem as a factory and operators in `problems`, then register it and provide a config and tests. Follow [the integration guide](docs/adding_a_problem.md). Keep teammate changes within their problem, config, tests, registry entry and relevant documentation.
