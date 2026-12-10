@@ -1,0 +1,14 @@
+{
+  "problem": {"name": "tsp", "city_count": 100, "dataset_seed": 123},
+  "algorithm": {
+    "population_size": 100,
+    "tournament_size": 3,
+    "crossover_rate": 0.9,
+    "standard_mutation_rate": 0.1,
+    "fast_mutation_rate": 0.3,
+    "slow_mutation_rate": 0.02,
+    "inner_generations": 10,
+    "outer_generations": 20
+  },
+  "experiment": {"seeds": [42]}
+}

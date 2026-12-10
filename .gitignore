@@ -1,14 +1,21 @@
 # Virtual environments
 .venv/
+.venv312/
 venv/
 
 # Python cache
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Environment variables
 .env
+.env.*
 
 # IDE files
 .idea/
 .vscode/
+
+# Generated experiment and dataset files
+/results/
+/data/generated/

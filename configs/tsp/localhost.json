@@ -1,0 +1,10 @@
+{
+  "problem": {"name": "tsp", "city_count": 30, "dataset_seed": 123},
+  "algorithm": {
+    "population_size": 30,
+    "inner_generations": 5,
+    "outer_generations": 4,
+    "standard_baselines": {"standard-low": 0.02, "standard-high": 0.3}
+  },
+  "experiment": {"seeds": [42, 43, 44, 45, 46]}
+}

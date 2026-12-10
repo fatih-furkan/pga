@@ -1,0 +1,11 @@
+# Adding an optimization problem
+
+1. Add a problem module and implement the typed `OptimizationProblem[C]` protocol in `core/problem.py`. Pick a chromosome made of JSON values. Prefer lists for arrays and use native Python numbers at the interface.
+2. Define and validate the problem's configuration. Its factory takes keyword arguments from the JSON `problem` object after the CLI removes `name`. Keep dataset options separate from the GA parameters.
+3. Construct deterministic, read-only data from a seed or a dataset identifier resolving to identical data on every machine. Use the RNG supplied to chromosome operators. Keep fitness deterministic, finite and maximized. For a minimization problem, returning the negative objective is an option.
+4. Implement random initialization, crossover, mutation and chromosome validation. Document what the mutation probability controls. Generate valid chromosomes for all supported configurations, keep parents unchanged, and return independent offspring.
+5. Register a `ProblemDefinition` in `problems/registry.py`. The optional `objective` callback converts a fitness value to a display metric and `objective_name` labels it. The optional `plot_solution` callback receives the problem instance, initial best chromosome, final best chromosome and output path. Calculate any additional diagnostics from the saved solutions in the problem module or its analysis code.
+6. Add a smoke config under `configs/<problem>/`. Test operators, validity and known fitness values. Run the CLI in Standard, Sequential Fast–Slow and Distributed Fast–Slow modes with the same smoke settings. Use `--problem <problem>` and the new config path in the README examples.
+7. Run the shared benchmark with at least five seeds for reported comparisons. Check evaluation counts and confirm that sequential and distributed results agree at identical seeds and settings. Save relevant problem-specific graphics and record the environment.
+
+Use the TSP module as the reference. Teammates can branch from the same reviewed foundation commit, for example with `git switch -c feature/sensor-placement <foundation-commit>` or `git switch -c feature/feature-selection <foundation-commit>`. Reserve separate problem module, test and config paths. Both branches add a small registry entry, which can be merged by preserving both registrations.
