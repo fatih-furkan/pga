@@ -1,6 +1,6 @@
 # Parallel Genetic Algorithms
 
-INF443 Distributed Systems and Applications. This project compares a standard genetic algorithm with sequential and HTTP-distributed implementations of Evolving Fast and Slow. Travelling Salesman Problem (TSP) is the implemented optimization problem. Sensor Placement and Feature Selection have integration guides for their owners.
+INF443 Distributed Systems and Applications. This project compares a standard genetic algorithm with sequential and HTTP-distributed implementations of Evolving Fast and Slow. Travelling Salesman Problem (TSP) and Feature Selection are implemented. Sensor Placement has an integration guide for its owner.
 
 The reference is Çetin and Gündoğmuş, [Feature Selection with Evolving, Fast and Slow Using Two Parallel Genetic Algorithms](https://arxiv.org/html/2005.05268v1).
 

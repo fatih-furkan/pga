@@ -1,0 +1,10 @@
+{
+  "problem": {
+    "name": "feature-selection", "sample_count": 200, "feature_count": 12, "informative_count": 4, "dataset_seed": 123
+  },
+  "algorithm": {
+    "population_size": 8, "inner_generations": 2, "outer_generations": 2,
+    "standard_mutation_rate": 0.05, "fast_mutation_rate": 0.15, "slow_mutation_rate": 0.02
+  },
+  "experiment": {"seeds": [42]}
+}
