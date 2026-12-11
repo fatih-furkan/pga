@@ -2,10 +2,14 @@
 from dataclasses import dataclass
 from pathlib import Path
 from random import Random
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from core.models import integer, probability
+
+if TYPE_CHECKING:
+    from sklearn.pipeline import Pipeline
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,7 +86,7 @@ class FeatureSelection:
         data = build_dataset(sample_count, feature_count, informative_count, dataset_seed, holdout_fraction, cv_folds)
         return cls(data, alpha, regularization)
 
-    def model(self):
+    def model(self) -> "Pipeline":
         from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import make_pipeline
         from sklearn.preprocessing import StandardScaler

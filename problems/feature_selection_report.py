@@ -17,7 +17,8 @@ from statistics import fmean, median, stdev
 from problems.feature_selection import FeatureSelection
 
 METRICS = (
-    "best_fitness", "cv_accuracy", "holdout_accuracy", "selected_features", "eliminated_percent",
+    "best_fitness", "cv_accuracy", "holdout_accuracy", "selected_features", "eliminated_features",
+    "eliminated_percent",
     "informative_recall", "noise_selected", "execution_time_seconds",
 )
 
@@ -30,6 +31,7 @@ def describe(problem: FeatureSelection, mask: list[int]) -> dict:
         "cv_accuracy": problem.cv_accuracy(mask),
         "holdout_accuracy": problem.holdout_accuracy(mask),
         "selected_features": selected,
+        "eliminated_features": problem.feature_count - selected,
         "eliminated_percent": 100 * (1 - selected / problem.feature_count),
         "informative_recall": len(chosen & informative) / len(informative),
         "noise_selected": len(chosen - informative),

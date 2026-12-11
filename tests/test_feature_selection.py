@@ -171,6 +171,8 @@ def test_holdout_report_from_saved_results(tmp_path, problem):
     summary = report(tmp_path)
     assert len(summary) == 1 and summary[0]["runs"] == 2
     assert summary[0]["selected_features_mean"] == 3
+    assert summary[0]["eliminated_features_mean"] == 7
+    assert summary[0]["eliminated_percent_mean"] == pytest.approx(70)
     assert summary[0]["informative_recall_mean"] == 1
     assert summary[0]["holdout_accuracy_mean"] == pytest.approx(problem.holdout_accuracy(mask))
     baseline = json.loads((tmp_path / "feature_selection.json").read_text())["all_feature_baseline"]["small"]
