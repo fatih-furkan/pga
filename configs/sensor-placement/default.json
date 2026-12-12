@@ -1,0 +1,17 @@
+{
+  "problem": {
+    "name": "sensor-placement", "width": 100, "height": 100, "sensor_count": 20,
+    "coverage_radius": 12, "grid_resolution": 50, "mutation_step": 5
+  },
+  "algorithm": {
+    "population_size": 40,
+    "tournament_size": 3,
+    "crossover_rate": 0.9,
+    "standard_mutation_rate": 0.1,
+    "fast_mutation_rate": 0.3,
+    "slow_mutation_rate": 0.02,
+    "inner_generations": 5,
+    "outer_generations": 10
+  },
+  "experiment": {"seeds": [42]}
+}

@@ -1,0 +1,10 @@
+{
+  "reference_resolution": 400,
+  "convergence_share": 0.99,
+  "area_upper_bound_percent": {
+    "grid 10x10": 90.47786842338604,
+    "grid 25x25": 90.47786842338604,
+    "grid 50x50": 90.47786842338604,
+    "grid 100x100": 90.47786842338604
+  }
+}

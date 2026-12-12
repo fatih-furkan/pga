@@ -5,6 +5,7 @@ from typing import Any
 
 from core.problem import OptimizationProblem
 from problems.feature_selection import FeatureSelection, plot_masks
+from problems.sensor_placement import SensorPlacement, plot_placements
 from problems.tsp import TSP, plot_routes
 
 
@@ -19,6 +20,9 @@ class ProblemDefinition:
 PROBLEMS = {
     "tsp": ProblemDefinition(TSP.from_config, "Route distance", lambda fitness: -fitness, plot_routes),
     "feature-selection": ProblemDefinition(FeatureSelection.from_config, "Weighted fitness", float, plot_masks),
+    "sensor-placement": ProblemDefinition(
+        SensorPlacement, "Coverage (%)", lambda fitness: 100 * fitness, plot_placements
+    ),
 }
 
 

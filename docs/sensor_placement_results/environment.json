@@ -1,0 +1,27 @@
+{
+  "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "logical_cpus": 8,
+  "workers": [
+    "http://127.0.0.1:8001",
+    "http://127.0.0.1:8002"
+  ],
+  "worker_timeout_seconds": 120.0,
+  "modes": [
+    "standard",
+    "sequential-fast-slow",
+    "distributed-fast-slow",
+    "sequential-island",
+    "distributed-island"
+  ],
+  "created_utc": "20261210T162543Z",
+  "dependencies": {
+    "fastapi": "0.121.3",
+    "httpx": "0.28.1",
+    "matplotlib": "3.10.8",
+    "numpy": "2.3.5",
+    "pydantic": "2.12.4",
+    "uvicorn": "0.38.0"
+  }
+}
