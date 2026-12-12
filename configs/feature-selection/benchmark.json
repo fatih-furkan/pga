@@ -1,0 +1,29 @@
+{
+  "problem": {
+    "name": "feature-selection",
+    "sample_count": 600,
+    "feature_count": 30,
+    "informative_count": 6,
+    "dataset_seed": 123,
+    "holdout_fraction": 0.25,
+    "cv_folds": 5,
+    "alpha": 0.9,
+    "regularization": 1.0
+  },
+  "algorithm": {
+    "population_size": 30,
+    "tournament_size": 3,
+    "crossover_rate": 0.9,
+    "standard_mutation_rate": 0.05,
+    "fast_mutation_rate": 0.15,
+    "slow_mutation_rate": 0.02,
+    "inner_generations": 5,
+    "outer_generations": 4,
+    "migration_count": 1
+  },
+  "experiment": {"seeds": [42, 43, 44, 45, 46]},
+  "cases": {
+    "30 features / 6 informative": {},
+    "60 features / 8 informative": {"problem": {"feature_count": 60, "informative_count": 8}}
+  }
+}

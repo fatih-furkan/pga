@@ -1,6 +1,6 @@
 # Parallel Genetic Algorithms
 
-INF443 Distributed Systems and Applications. This project compares a standard genetic algorithm with sequential and HTTP-distributed implementations of Evolving Fast and Slow. Travelling Salesman Problem (TSP) is the implemented optimization problem. Sensor Placement and Feature Selection have integration guides for their owners.
+INF443 Distributed Systems and Applications. This project compares a standard genetic algorithm with sequential and HTTP-distributed implementations of Evolving Fast and Slow. Travelling Salesman Problem (TSP) and Feature Selection are implemented. Sensor Placement has an integration guide for its owner.
 
 The reference is Çetin and Gündoğmuş, [Feature Selection with Evolving, Fast and Slow Using Two Parallel Genetic Algorithms](https://arxiv.org/html/2005.05268v1).
 
@@ -33,6 +33,13 @@ python main.py run --problem tsp --algorithm standard --config configs/tsp/smoke
 python main.py run --problem tsp --algorithm sequential-fast-slow --config configs/tsp/smoke.json
 ```
 
+Feature Selection uses the same commands with its own config. See [the Feature Selection guide](docs/feature_selection.md) for the worker thread settings and the holdout report.
+
+```console
+python main.py run --problem feature-selection --algorithm standard --config configs/feature-selection/smoke.json
+python main.py run --problem feature-selection --algorithm sequential-fast-slow --config configs/feature-selection/smoke.json
+```
+
 Start the two workers in separate terminals from the repository root.
 
 ```console
@@ -44,6 +51,7 @@ Run the master from a third terminal.
 
 ```console
 python main.py run --problem tsp --algorithm distributed-fast-slow --config configs/tsp/smoke.json --workers http://127.0.0.1:8001 http://127.0.0.1:8002
+python main.py run --problem feature-selection --algorithm distributed-fast-slow --config configs/feature-selection/smoke.json --workers http://127.0.0.1:8001 http://127.0.0.1:8002
 ```
 
 ## Run across three machines
@@ -94,7 +102,7 @@ Use `--algorithm sequential-island` or `--algorithm distributed-island` with a s
 
 ## Read the results
 
-Results go to `results/tsp/<experiment-id>/`. `runs.csv` has per-run metrics, `summary.csv` has means, sample standard deviations and medians, and `history.csv` has convergence data. `runs.json` includes algorithm configurations and final populations. `best_solutions.json` includes initial and final best chromosomes, while `environment.json` records the master's environment and the requested worker URLs. Distributed comparisons add per-round `distributed.csv`. When sequential and distributed versions of a model both run, `speedup.csv` reports paired speedup for that model. Each case includes PNGs for convergence, wall time, objective and closed TSP tours. See [the experiment protocol](docs/experiment_protocol.md).
+Results go to `results/<problem>/<experiment-id>/`, for example `results/tsp/<experiment-id>/`. `runs.csv` has per-run metrics, `summary.csv` has means, sample standard deviations and medians, and `history.csv` has convergence data. `runs.json` includes algorithm configurations and final populations. `best_solutions.json` includes initial and final best chromosomes, while `environment.json` records the master's environment and the requested worker URLs. Distributed comparisons add per-round `distributed.csv`. When sequential and distributed versions of a model both run, `speedup.csv` reports paired speedup for that model. Each case includes PNGs for convergence, wall time, objective and the problem's solution plot (closed TSP tours or selected feature masks). For Feature Selection, run `python -m problems.feature_selection_report results/feature-selection/<experiment-id>` afterwards to add holdout accuracy, the all-feature baseline and feature counts. See [the experiment protocol](docs/experiment_protocol.md).
 
 ## Extend the project
 
